@@ -221,9 +221,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               <button
-                onClick={() => signOut()}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void signOut();
+                }}
                 title="Sair"
-                className="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-gray-800 transition"
+                aria-label="Sair"
+                className="p-1.5 rounded-lg text-gray-500 hover:text-red-400 hover:bg-gray-800 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>

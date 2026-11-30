@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
 
@@ -43,6 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [demoUser, setDemoUser] = useState<OperatorUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [sessionRemainingTime, setSessionRemainingTime] = useState<number>(OPERATOR_SESSION_TTL_MS);
+  const isSigningOutRef = useRef<boolean>(false);
   const isConfigured = isSupabaseConfigured();
 
   // Limpeza segura de sessão expirada
@@ -54,6 +55,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Renova a sessão do operador quando houver atividade contínua de contagem
   const renewSession = useCallback(() => {
+    if (isSigningOutRef.current) return;
+    if (!localStorage.getItem(STORAGE_KEY)) return;
+
     if (demoUser) {
       const now = Date.now();
       const newExpiresAt = now + OPERATOR_SESSION_TTL_MS;
@@ -92,22 +96,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // 2. Verificar conexão e sessão ativa do Supabase Auth
     const supabase = getSupabase();
     if (!supabase) {
-      // Caso sem backend remoto configurado, disponibiliza sessão temporária inicial com expiração
-      if (!rawSession) {
-        const now = Date.now();
-        const initialOp: OperatorUser = {
-          email: 'operador.galpao@empresa.com.br',
-          name: 'Operador Nonus LW200',
-          authenticatedAt: now,
-          expiresAt: now + OPERATOR_SESSION_TTL_MS,
-        };
-        setDemoUser(initialOp);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ operator: initialOp, expiresAt: initialOp.expiresAt }));
-        } catch {
-          // Ignora
-        }
-      }
       setLoading(false);
       return;
     }
@@ -170,6 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       expiresAt,
     };
 
+    isSigningOutRef.current = false;
     setDemoUser(op);
     setSessionRemainingTime(OPERATOR_SESSION_TTL_MS);
 
@@ -197,6 +186,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       expiresAt,
     };
 
+    isSigningOutRef.current = false;
     setDemoUser(viewer);
     setSessionRemainingTime(OPERATOR_SESSION_TTL_MS);
 
@@ -231,6 +221,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data?.user) {
+      isSigningOutRef.current = false;
       setUser(data.user);
       purgeExpiredSession();
     }
@@ -269,6 +260,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data?.user) {
+      isSigningOutRef.current = false;
       setUser(data.user);
       purgeExpiredSession();
     }
@@ -277,12 +269,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
-    const supabase = getSupabase();
-    if (supabase) {
-      await supabase.auth.signOut().catch(() => {});
-    }
+    isSigningOutRef.current = true;
     setUser(null);
     purgeExpiredSession();
+
+    const supabase = getSupabase();
+    if (supabase) {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+      // Garante remoção de quaisquer chaves residuais do Supabase Auth no localStorage
+      try {
+        Object.keys(localStorage).forEach((key) => {
+          if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+            localStorage.removeItem(key);
+          }
+        });
+      } catch {
+        // Ignora erro de storage
+      }
+    }
   };
 
   const isViewer = !user && demoUser?.role === 'visualizador';
