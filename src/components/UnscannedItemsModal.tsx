@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search,
   X,
@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   TrendingDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type { ItemInventariado, ProdutoCadastro } from '../types/inventory';
 
@@ -20,6 +22,8 @@ interface UnscannedItemsModalProps {
   onClose: () => void;
 }
 
+const PAGE_SIZE_OPTIONS = [15, 25, 50, 100];
+
 export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
   isOpen = true,
   produtos,
@@ -30,8 +34,8 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
 }) => {
   const [busca, setBusca] = useState('');
   const [loading, setLoading] = useState(false);
-
-  if (!isOpen) return null;
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const [itensPorPagina, setItensPorPagina] = useState(25);
 
   const contados = itensContados || itensSessao || [];
 
@@ -50,6 +54,20 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
       p.codigo_sku.toLowerCase().includes(busca.toLowerCase()) ||
       p.descricao.toLowerCase().includes(busca.toLowerCase())
   );
+
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / itensPorPagina));
+
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) {
+      setPaginaAtual(totalPaginas);
+    }
+  }, [paginaAtual, totalPaginas]);
+
+  if (!isOpen) return null;
+
+  const indiceInicio = (paginaAtual - 1) * itensPorPagina;
+  const indiceFim = Math.min(indiceInicio + itensPorPagina, filtrados.length);
+  const filtradosPaginados = filtrados.slice(indiceInicio, indiceFim);
 
   const totalCatalogo = produtos.length;
   const totalAuditados = produtos.length - produtosNaoContados.length;
@@ -161,15 +179,36 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
 
         {/* Barra de Busca e Ação de Fechamento */}
         <div className="p-4 border-b border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Buscar SKU ou ativo não bipado..."
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
-            />
+          <div className="flex items-center gap-3 w-full sm:w-auto flex-1">
+            <div className="relative w-full sm:w-80">
+              <Search className="w-4 h-4 absolute left-3 top-3 text-slate-500" />
+              <input
+                type="text"
+                placeholder="Buscar SKU ou ativo não bipado..."
+                value={busca}
+                onChange={(e) => {
+                  setBusca(e.target.value);
+                  setPaginaAtual(1);
+                }}
+                className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <select
+              value={itensPorPagina}
+              onChange={(e) => {
+                setItensPorPagina(Number(e.target.value));
+                setPaginaAtual(1);
+              }}
+              className="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-500 shrink-0"
+              title="Itens por página"
+            >
+              {PAGE_SIZE_OPTIONS.map((size) => (
+                <option key={size} value={size}>
+                  {size} / pág
+                </option>
+              ))}
+            </select>
           </div>
 
           {produtosNaoContados.length > 0 && (
@@ -206,7 +245,7 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {filtrados.map((prod) => {
+                  {filtradosPaginados.map((prod) => {
                     const impacto = (prod.estoque_sistema || 0) * (prod.custo_unitario || 0);
                     return (
                       <tr key={prod.id} className="hover:bg-slate-800/30 transition-colors">
@@ -240,6 +279,44 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* Rodapé de paginação */}
+        {filtrados.length > 0 && (
+          <div className="p-3 px-5 border-t border-slate-800 bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+            <span>
+              Exibindo <strong className="text-white">{indiceInicio + 1}</strong>–
+              <strong className="text-white">{indiceFim}</strong> de{' '}
+              <strong className="text-white">{filtrados.length.toLocaleString('pt-BR')}</strong> itens
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPaginaAtual((p) => Math.max(1, p - 1))}
+                disabled={paginaAtual <= 1}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                Anterior
+              </button>
+
+              <span className="px-3 py-1 font-mono text-slate-300">
+                Página <strong className="text-white">{paginaAtual}</strong> de{' '}
+                <strong className="text-white">{totalPaginas}</strong>
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setPaginaAtual((p) => Math.min(totalPaginas, p + 1))}
+                disabled={paginaAtual >= totalPaginas}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition"
+              >
+                Próxima
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

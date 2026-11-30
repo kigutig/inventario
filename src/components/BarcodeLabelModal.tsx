@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Barcode,
   Printer,
@@ -7,6 +7,8 @@ import {
   CheckSquare,
   Square,
   Tag,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type { ItemInventariado, ProdutoCadastro } from '../types/inventory';
 import { generateBarcode128Svg } from '../lib/barcode128';
@@ -18,6 +20,8 @@ interface BarcodeLabelModalProps {
   onClose: () => void;
 }
 
+const PAGE_SIZE_OPTIONS = [15, 25, 50, 100];
+
 export const BarcodeLabelModal: React.FC<BarcodeLabelModalProps> = ({
   isOpen = true,
   produtos,
@@ -26,14 +30,28 @@ export const BarcodeLabelModal: React.FC<BarcodeLabelModalProps> = ({
   const [busca, setBusca] = useState('');
   const [selecionados, setSelecionados] = useState<Set<string>>(new Set());
   const [copiasPorItem, setCopiasPorItem] = useState<number>(1);
-
-  if (!isOpen) return null;
+  const [paginaAtual, setPaginaAtual] = useState(1);
+  const [itensPorPagina, setItensPorPagina] = useState(25);
 
   const filtrados = produtos.filter(
     (p) =>
       p.codigo_sku.toLowerCase().includes(busca.toLowerCase()) ||
       p.descricao.toLowerCase().includes(busca.toLowerCase())
   );
+
+  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / itensPorPagina));
+
+  useEffect(() => {
+    if (paginaAtual > totalPaginas) {
+      setPaginaAtual(totalPaginas);
+    }
+  }, [paginaAtual, totalPaginas]);
+
+  if (!isOpen) return null;
+
+  const indiceInicio = (paginaAtual - 1) * itensPorPagina;
+  const indiceFim = Math.min(indiceInicio + itensPorPagina, filtrados.length);
+  const filtradosPaginados = filtrados.slice(indiceInicio, indiceFim);
 
   const toggleSelect = (sku: string) => {
     setSelecionados((prev) => {
@@ -98,7 +116,10 @@ export const BarcodeLabelModal: React.FC<BarcodeLabelModalProps> = ({
               type="text"
               placeholder="Buscar SKU ou descrição..."
               value={busca}
-              onChange={(e) => setBusca(e.target.value)}
+              onChange={(e) => {
+                setBusca(e.target.value);
+                setPaginaAtual(1);
+              }}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-500"
             />
           </div>
@@ -137,41 +158,92 @@ export const BarcodeLabelModal: React.FC<BarcodeLabelModalProps> = ({
         {/* Conteúdo: Seletor à esquerda e Prévia das Etiquetas à direita */}
         <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 print:block">
           {/* Coluna 1: Lista de Seleção (Oculta na impressão) */}
-          <div className="md:col-span-5 border-r border-slate-800 overflow-y-auto p-3 space-y-1.5 print:hidden bg-slate-950/40">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2 py-1">
-              Catálogo de Produtos ({filtrados.length})
-            </p>
-            {filtrados.length === 0 ? (
-              <p className="text-xs text-slate-500 p-4 text-center">Nenhum produto encontrado.</p>
-            ) : (
-              filtrados.map((p) => {
-                const isSelected = selecionados.has(p.codigo_sku);
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => toggleSelect(p.codigo_sku)}
-                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
-                      isSelected
-                        ? 'bg-sky-500/10 border-sky-500/40 text-slate-100'
-                        : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-400'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => {}}
-                      className="mt-0.5 rounded border-slate-700 text-sky-500 focus:ring-0"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono font-bold text-sky-400">{p.codigo_sku}</span>
-                        <span className="text-[10px] text-slate-500 font-mono">Saldo: {p.estoque_sistema}</span>
+          <div className="md:col-span-5 border-r border-slate-800 flex flex-col overflow-hidden print:hidden bg-slate-950/40">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-slate-800/80">
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                Catálogo ({filtrados.length})
+              </p>
+              <select
+                value={itensPorPagina}
+                onChange={(e) => {
+                  setItensPorPagina(Number(e.target.value));
+                  setPaginaAtual(1);
+                }}
+                className="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-sky-500"
+                title="Itens por página"
+              >
+                {PAGE_SIZE_OPTIONS.map((size) => (
+                  <option key={size} value={size}>
+                    {size} / pág
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
+              {filtradosPaginados.length === 0 ? (
+                <p className="text-xs text-slate-500 p-4 text-center">Nenhum produto encontrado.</p>
+              ) : (
+                filtradosPaginados.map((p) => {
+                  const isSelected = selecionados.has(p.codigo_sku);
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={() => toggleSelect(p.codigo_sku)}
+                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                        isSelected
+                          ? 'bg-sky-500/10 border-sky-500/40 text-slate-100'
+                          : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-400'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => {}}
+                        className="mt-0.5 rounded border-slate-700 text-sky-500 focus:ring-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono font-bold text-sky-400">{p.codigo_sku}</span>
+                          <span className="text-[10px] text-slate-500 font-mono">Saldo: {p.estoque_sistema}</span>
+                        </div>
+                        <p className="truncate text-[11px] text-slate-300 mt-0.5">{p.descricao}</p>
                       </div>
-                      <p className="truncate text-[11px] text-slate-300 mt-0.5">{p.descricao}</p>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                })
+              )}
+            </div>
+
+            {filtrados.length > 0 && (
+              <div className="p-2.5 px-3 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between text-[11px] text-slate-400">
+                <span>
+                  {indiceInicio + 1}–{indiceFim} de {filtrados.length}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPaginaAtual((p) => Math.max(1, p - 1))}
+                    disabled={paginaAtual <= 1}
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition"
+                    title="Página anterior"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="font-mono text-slate-300 px-1">
+                    {paginaAtual}/{totalPaginas}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPaginaAtual((p) => Math.min(totalPaginas, p + 1))}
+                    disabled={paginaAtual >= totalPaginas}
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-40 disabled:pointer-events-none transition"
+                    title="Próxima página"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
             )}
           </div>
 
