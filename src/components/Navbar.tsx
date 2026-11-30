@@ -13,6 +13,7 @@ import {
   PackageCheck,
   Keyboard,
   ShieldCheck,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { soundManager } from '../lib/sound';
@@ -34,7 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenUnscannedModal,
   onOpenShortcutsModal,
 }) => {
-  const { user, demoUser, isConfigured, signOut } = useAuth();
+  const { user, demoUser, isConfigured, isViewer, signOut } = useAuth();
   const [isMuted, setIsMuted] = useState(soundManager.getMuted());
 
   const handleToggleSound = () => {
@@ -206,7 +207,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {currentUserEmail.split('@')[0]}
                   </span>
                   <span className="text-[10px] text-gray-500 flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" /> Auditor
+                    {isViewer ? (
+                      <>
+                        <Eye className="w-3 h-3 text-blue-400" /> Visualizador
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="w-3 h-3" /> Auditor
+                      </>
+                    )}
                   </span>
                 </div>
               </div>

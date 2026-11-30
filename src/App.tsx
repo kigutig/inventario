@@ -4,6 +4,7 @@ import {
   Layers,
   FileSpreadsheet,
   Lock,
+  Eye,
 } from 'lucide-react';
 import { useAuth } from './contexts/AuthContext';
 import { AuthScreen } from './components/AuthScreen';
@@ -44,7 +45,7 @@ import type { ItemInventariado, LogLeitura, ProdutoCadastro, ResumoSessao, Sessa
 import { getSupabase } from './lib/supabase';
 
 const InventoryMain: React.FC = () => {
-  const { user, demoUser, loading: authLoading, renewSession, signOut } = useAuth();
+  const { user, demoUser, isViewer, loading: authLoading, renewSession, signOut } = useAuth();
 
   // Estados principais
   const [activeTab, setActiveTab] = useState<'contagem' | 'produtos' | 'sessoes'>('contagem');
@@ -300,6 +301,7 @@ const InventoryMain: React.FC = () => {
   // HANDLERS DE AÇÃO
   // --------------------------------------------------------------------------
   const handleScan = async (sku: string, multiplier: number = 1) => {
+    if (isViewer) throw new Error('Modo visualizador (somente leitura)');
     if (!sessaoAtiva) throw new Error('Nenhuma sessão selecionada');
     renewSession();
 
@@ -361,7 +363,7 @@ const InventoryMain: React.FC = () => {
   };
 
   const handleAdjustQuantity = async (itemId: string, delta: number) => {
-    if (!sessaoAtiva) return;
+    if (isViewer || !sessaoAtiva) return;
     const userId = user?.id || demoUser?.email;
     const itemAtualizado = await ajustarQuantidade(itemId, sessaoAtiva.id, delta, userId);
 
@@ -371,7 +373,7 @@ const InventoryMain: React.FC = () => {
   };
 
   const handleDeleteItem = async (itemId: string) => {
-    if (!sessaoAtiva) return;
+    if (isViewer || !sessaoAtiva) return;
     await excluirItemContagem(itemId, sessaoAtiva.id);
     setItens((prev) => prev.filter((i) => i.id !== itemId));
   };
@@ -546,15 +548,30 @@ const InventoryMain: React.FC = () => {
                   Trocar Sessão
                 </button>
 
-                <button
-                  onClick={() => setShowProductModal(true)}
-                  className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700/50 text-gray-300 hover:text-white transition"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  Produtos ({produtos.length})
-                </button>
+                {!isViewer && (
+                  <button
+                    onClick={() => setShowProductModal(true)}
+                    className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700/50 text-gray-300 hover:text-white transition"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    Produtos ({produtos.length})
+                  </button>
+                )}
               </div>
             </div>
+
+            {/* Aviso se estiver em modo visualizador */}
+            {isViewer && (
+              <div className="bg-blue-900/15 border border-blue-700/30 rounded-lg p-3 flex items-center gap-3 text-blue-300 text-xs">
+                <Eye className="w-4 h-4 shrink-0 text-blue-400" />
+                <div>
+                  <p className="font-semibold text-sm text-white">Modo Visualizador (Somente Leitura)</p>
+                  <p className="text-gray-400 mt-0.5">
+                    Você pode acompanhar as contagens, consultar produtos e exportar relatórios, mas não pode alterar dados.
+                  </p>
+                </div>
+              </div>
+            )}
 
             {/* Aviso se a sessão estiver finalizada */}
             {sessaoAtiva.status === 'finalizado' && (
@@ -572,10 +589,10 @@ const InventoryMain: React.FC = () => {
             {/* INPUT DE BIPE EM DESTAQUE (UX CRÍTICA PARA NONUS LW200) */}
             <ScannerInput
               onScan={handleScan}
-              disabled={sessaoAtiva.status === 'finalizado'}
-              onQuickRegisterSku={handleQuickRegisterSku}
-              onOpenMobileCamera={() => setShowCameraModal(true)}
-              onUndoLastScan={handleUndoLastScan}
+              disabled={sessaoAtiva.status === 'finalizado' || isViewer}
+              onQuickRegisterSku={isViewer ? undefined : handleQuickRegisterSku}
+              onOpenMobileCamera={isViewer ? undefined : () => setShowCameraModal(true)}
+              onUndoLastScan={isViewer ? undefined : handleUndoLastScan}
             />
 
             {/* CARDS DE RESUMO E KPIS */}
@@ -585,9 +602,10 @@ const InventoryMain: React.FC = () => {
             <InventoryTable
               sessao={sessaoAtiva}
               itens={itens}
+              readOnly={isViewer}
               onAdjustQuantity={handleAdjustQuantity}
               onDeleteItem={handleDeleteItem}
-              onQuickRegisterSku={handleQuickRegisterSku}
+              onQuickRegisterSku={isViewer ? undefined : handleQuickRegisterSku}
               onOpenAuditLogs={() => setShowAuditLogs(true)}
             />
           </div>
@@ -597,7 +615,9 @@ const InventoryMain: React.FC = () => {
         {activeTab === 'produtos' && (
           <ProductsView
             produtos={produtos}
+            readOnly={isViewer}
             onOpenManageModal={() => {
+              if (isViewer) return;
               setSkuParaCadastrar(undefined);
               setShowProductModal(true);
             }}
@@ -610,6 +630,7 @@ const InventoryMain: React.FC = () => {
           <SessionsView
             sessoes={sessoes}
             sessaoAtivaId={sessaoAtivaId}
+            readOnly={isViewer}
             onSelectSessao={(id) => {
               setSessaoAtivaId(id);
               setActiveTab('contagem');

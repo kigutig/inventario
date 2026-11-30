@@ -11,6 +11,7 @@ const STORAGE_KEY = 'inv_operator_session_v2';
 export interface OperatorUser {
   email: string;
   name: string;
+  role?: 'operador' | 'visualizador';
   authenticatedAt: number;
   expiresAt: number;
 }
@@ -25,10 +26,12 @@ interface AuthContextType {
   demoUser: OperatorUser | null;
   loading: boolean;
   isConfigured: boolean;
+  isViewer: boolean;
   sessionRemainingTime: number; // Milissegundos restantes
   signIn: (email: string, pass: string) => Promise<{ error?: string }>;
   signUp: (email: string, pass: string) => Promise<{ error?: string }>;
   loginAsOperator: (emailOrName: string, accessCode?: string) => { error?: string };
+  loginAsViewer: () => void;
   signOut: () => Promise<void>;
   renewSession: () => void;
 }
@@ -162,6 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const op: OperatorUser = {
       email: isEmail ? clean : `${clean.toLowerCase().replace(/\s+/g, '.')}@empresa.com.br`,
       name: isEmail ? clean.split('@')[0] : clean,
+      role: 'operador',
       authenticatedAt: now,
       expiresAt,
     };
@@ -176,6 +180,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     return {};
+  };
+
+  /**
+   * Acesso em modo Visualizador (Somente Leitura)
+   */
+  const loginAsViewer = () => {
+    const now = Date.now();
+    const expiresAt = now + OPERATOR_SESSION_TTL_MS;
+
+    const viewer: OperatorUser = {
+      email: 'visualizador@inventario.com',
+      name: 'Visualizador',
+      role: 'visualizador',
+      authenticatedAt: now,
+      expiresAt,
+    };
+
+    setDemoUser(viewer);
+    setSessionRemainingTime(OPERATOR_SESSION_TTL_MS);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ operator: viewer, expiresAt }));
+    } catch {
+      // Ignora falha de storage
+    }
   };
 
   /**
@@ -256,6 +285,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     purgeExpiredSession();
   };
 
+  const isViewer = !user && demoUser?.role === 'visualizador';
+
   return (
     <AuthContext.Provider
       value={{
@@ -263,10 +294,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         demoUser,
         loading,
         isConfigured,
+        isViewer,
         sessionRemainingTime,
         signIn,
         signUp,
         loginAsOperator,
+        loginAsViewer,
         signOut,
         renewSession,
       }}
@@ -284,10 +317,12 @@ export const useAuth = () => {
       demoUser: null,
       loading: false,
       isConfigured: false,
+      isViewer: false,
       sessionRemainingTime: 0,
       signIn: async () => ({ error: 'Auth context indisponível' }),
       signUp: async () => ({ error: 'Auth context indisponível' }),
       loginAsOperator: () => ({ error: 'Auth context indisponível' }),
+      loginAsViewer: () => {},
       signOut: async () => {},
       renewSession: () => {},
     };

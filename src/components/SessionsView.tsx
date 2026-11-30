@@ -21,6 +21,7 @@ import { exportarRelatorioInventario } from '../lib/excel';
 interface SessionsViewProps {
   sessoes: SessaoInventario[];
   sessaoAtivaId: string;
+  readOnly?: boolean;
   onSelectSessao: (sessaoId: string) => void;
   onCreateSessao: (nome: string) => Promise<void>;
   onFinalizeSessao: (sessaoId: string) => Promise<void>;
@@ -32,6 +33,7 @@ interface SessionsViewProps {
 export const SessionsView: React.FC<SessionsViewProps> = ({
   sessoes,
   sessaoAtivaId,
+  readOnly = false,
   onSelectSessao,
   onCreateSessao,
   onFinalizeSessao,
@@ -134,16 +136,18 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setShowCreateModal(true);
-          }}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          Nova Sessão de Inventário
-        </button>
+        {!readOnly && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowCreateModal(true);
+            }}
+            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4" />
+            Nova Sessão de Inventário
+          </button>
+        )}
       </div>
 
       {/* Grid de Sessões */}
@@ -220,7 +224,7 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
                         </button>
 
                         {/* 2. Renomear Sessão */}
-                        {onRenameSessao && (
+                        {!readOnly && onRenameSessao && (
                           <button
                             onClick={() => {
                               setSessaoParaRenomear(sessao);
@@ -254,47 +258,51 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
                           <span>Exportar CSV</span>
                         </button>
 
-                        <div className="border-t border-slate-800 my-1" />
+                        {!readOnly && (
+                          <>
+                            <div className="border-t border-slate-800 my-1" />
 
-                        {/* 5. Finalizar ou Reabrir */}
-                        {!isFinalizada ? (
-                          <button
-                            onClick={() => {
-                              setSessaoParaFinalizar(sessao);
-                              setMenuAbertoId(null);
-                            }}
-                            className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/10 rounded-xl transition-colors text-left"
-                          >
-                            <Lock className="w-4 h-4 text-amber-400 shrink-0" />
-                            <span>Finalizar Sessão</span>
-                          </button>
-                        ) : (
-                          onReopenSessao && (
-                            <button
-                              onClick={async () => {
-                                setMenuAbertoId(null);
-                                await onReopenSessao(sessao.id);
-                              }}
-                              className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10 rounded-xl transition-colors text-left"
-                            >
-                              <Unlock className="w-4 h-4 text-emerald-400 shrink-0" />
-                              <span>Reabrir para Bipar</span>
-                            </button>
-                          )
-                        )}
+                            {/* 5. Finalizar ou Reabrir */}
+                            {!isFinalizada ? (
+                              <button
+                                onClick={() => {
+                                  setSessaoParaFinalizar(sessao);
+                                  setMenuAbertoId(null);
+                                }}
+                                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/10 rounded-xl transition-colors text-left"
+                              >
+                                <Lock className="w-4 h-4 text-amber-400 shrink-0" />
+                                <span>Finalizar Sessão</span>
+                              </button>
+                            ) : (
+                              onReopenSessao && (
+                                <button
+                                  onClick={async () => {
+                                    setMenuAbertoId(null);
+                                    await onReopenSessao(sessao.id);
+                                  }}
+                                  className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/10 rounded-xl transition-colors text-left"
+                                >
+                                  <Unlock className="w-4 h-4 text-emerald-400 shrink-0" />
+                                  <span>Reabrir para Bipar</span>
+                                </button>
+                              )
+                            )}
 
-                        {/* 6. Excluir Sessão */}
-                        {onDeleteSessao && (
-                          <button
-                            onClick={() => {
-                              setSessaoParaExcluir(sessao);
-                              setMenuAbertoId(null);
-                            }}
-                            className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/15 rounded-xl transition-colors text-left"
-                          >
-                            <Trash2 className="w-4 h-4 text-rose-400 shrink-0" />
-                            <span>Excluir Sessão</span>
-                          </button>
+                            {/* 6. Excluir Sessão */}
+                            {onDeleteSessao && (
+                              <button
+                                onClick={() => {
+                                  setSessaoParaExcluir(sessao);
+                                  setMenuAbertoId(null);
+                                }}
+                                className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/15 rounded-xl transition-colors text-left"
+                              >
+                                <Trash2 className="w-4 h-4 text-rose-400 shrink-0" />
+                                <span>Excluir Sessão</span>
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
                     )}

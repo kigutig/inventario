@@ -25,6 +25,7 @@ type SortOrder = 'asc' | 'desc';
 interface InventoryTableProps {
   sessao: SessaoInventario;
   itens: ItemInventariado[];
+  readOnly?: boolean;
   onAdjustQuantity: (itemId: string, delta: number) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
   onQuickRegisterSku?: (sku: string) => void;
@@ -34,6 +35,7 @@ interface InventoryTableProps {
 export const InventoryTable: React.FC<InventoryTableProps> = ({
   sessao,
   itens,
+  readOnly = false,
   onAdjustQuantity,
   onDeleteItem,
   onQuickRegisterSku,
@@ -46,7 +48,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
   const [itemParaExcluir, setItemParaExcluir] = useState<ItemInventariado | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const isFinalizada = sessao.status === 'finalizado';
+  const isFinalizada = sessao.status === 'finalizado' || readOnly;
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -358,7 +360,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
                               <AlertTriangle className="w-3 h-3" />
                               Não Cadastrado
                             </span>
-                            {onQuickRegisterSku && (
+                            {!readOnly && onQuickRegisterSku && (
                               <button
                                 onClick={() => onQuickRegisterSku(item.codigo_sku)}
                                 className="text-[10px] font-semibold text-yellow-400 hover:text-yellow-300 underline underline-offset-2 flex items-center gap-0.5"

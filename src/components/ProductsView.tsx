@@ -10,6 +10,7 @@ import type { ProdutoCadastro } from '../types/inventory';
 
 interface ProductsViewProps {
   produtos: ProdutoCadastro[];
+  readOnly?: boolean;
   onOpenManageModal: () => void;
   onDeleteProduto: (id: string) => Promise<void>;
 }
@@ -18,6 +19,7 @@ const PAGE_SIZE_OPTIONS = [15, 25, 50, 100];
 
 export const ProductsView: React.FC<ProductsViewProps> = ({
   produtos,
+  readOnly = false,
   onOpenManageModal,
   onDeleteProduto,
 }) => {
@@ -70,13 +72,15 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={onOpenManageModal}
-          className="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          Abrir Painel de Gestão & Importação
-        </button>
+        {!readOnly && (
+          <button
+            onClick={onOpenManageModal}
+            className="flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            Abrir Painel de Gestão & Importação
+          </button>
+        )}
       </div>
 
       {/* Barra de busca e tamanho de página */}
@@ -149,13 +153,17 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                       {p.custo_unitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                     </td>
                     <td className="py-2.5 px-4 text-center">
-                      <button
-                        onClick={() => onDeleteProduto(p.id)}
-                        title="Excluir"
-                        className="p-1 rounded-md text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {!readOnly ? (
+                        <button
+                          onClick={() => onDeleteProduto(p.id)}
+                          title="Excluir"
+                          className="p-1 rounded-md text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      ) : (
+                        <span className="text-xs text-gray-600">-</span>
+                      )}
                     </td>
                   </tr>
                 ))
