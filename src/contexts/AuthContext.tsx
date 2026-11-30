@@ -208,7 +208,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const supabase = getSupabase();
     if (!supabase) {
-      return loginAsOperator(cleanEmail);
+      return {
+        error:
+          'Autenticação indisponível: configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente ou entre como Visualizador.',
+      };
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -247,7 +250,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const supabase = getSupabase();
     if (!supabase) {
-      return loginAsOperator(cleanEmail);
+      return {
+        error:
+          'Autenticação indisponível: configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY nas variáveis de ambiente ou entre como Visualizador.',
+      };
     }
 
     const { data, error } = await supabase.auth.signUp({

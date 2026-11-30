@@ -11,7 +11,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 
 export const AuthScreen: React.FC = () => {
-  const { signIn, signUp, loginAsViewer } = useAuth();
+  const { signIn, signUp, loginAsViewer, isConfigured } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -71,10 +71,16 @@ export const AuthScreen: React.FC = () => {
           </p>
         </div>
 
-        {/* Indicador Supabase Ativo */}
-        <div className="flex items-center justify-center gap-1.5 text-xs text-green-400 bg-green-900/20 border border-green-700/40 py-1.5 px-3 rounded-lg">
+        {/* Indicador Supabase */}
+        <div
+          className={`flex items-center justify-center gap-1.5 text-xs py-1.5 px-3 rounded-lg border ${
+            isConfigured
+              ? 'text-green-400 bg-green-900/20 border-green-700/40'
+              : 'text-yellow-400 bg-yellow-900/20 border-yellow-700/40'
+          }`}
+        >
           <Database className="w-3.5 h-3.5" />
-          <span>Supabase Conectado</span>
+          <span>{isConfigured ? 'Supabase Conectado' : 'Supabase não configurado'}</span>
         </div>
 
         {/* Mensagem de Erro */}
