@@ -3,9 +3,7 @@ import confetti from 'canvas-confetti';
 import {
   Layers,
   FileSpreadsheet,
-  Plus,
   Lock,
-  Trash2,
 } from 'lucide-react';
 import { useAuth } from './contexts/AuthContext';
 import { AuthScreen } from './components/AuthScreen';
@@ -14,6 +12,7 @@ import { ScannerInput } from './components/ScannerInput';
 import { SessionKPIs } from './components/SessionKPIs';
 import { InventoryTable } from './components/InventoryTable';
 import { SessionsView } from './components/SessionsView';
+import { ProductsView } from './components/ProductsView';
 import { ProductCatalogModal } from './components/ProductCatalogModal';
 import { SqlInstructionsModal } from './components/SqlInstructionsModal';
 import { AuditLogDrawer } from './components/AuditLogDrawer';
@@ -596,72 +595,14 @@ const InventoryMain: React.FC = () => {
 
         {/* TAB 2: BASE DE PRODUTOS */}
         {activeTab === 'produtos' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-bold text-white">Cadastro de Produtos & Ativos</h2>
-                <p className="text-xs text-gray-500">
-                  Base teórica de estoque e custos
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  setSkuParaCadastrar(undefined);
-                  setShowProductModal(true);
-                }}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition"
-              >
-                <Plus className="w-4 h-4" />
-                Abrir Painel de Gestão & Importação
-              </button>
-            </div>
-
-            {/* Tabela rápida de consulta */}
-            <div className="bg-gray-800/40 border border-gray-700/50 rounded-xl overflow-hidden p-4">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-gray-900 text-gray-500 text-[11px] uppercase border-b border-gray-700/50">
-                  <tr>
-                    <th className="py-3 px-4">Código SKU</th>
-                    <th className="py-3 px-4">Descrição Oficial</th>
-                    <th className="py-3 px-4">Fornecedor</th>
-                    <th className="py-3 px-4 text-center">Saldo Teórico</th>
-                    <th className="py-3 px-4 text-right">Custo Unitário</th>
-                    <th className="py-3 px-4 text-center">Ações</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-700/30">
-                  {produtos.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500">
-                        Nenhum produto cadastrado. Abra o painel acima para importar.
-                      </td>
-                    </tr>
-                  ) : (
-                    produtos.map((p) => (
-                      <tr key={p.id} className="hover:bg-gray-800/40">
-                        <td className="py-2.5 px-4 font-mono font-semibold text-blue-400">{p.codigo_sku}</td>
-                        <td className="py-2.5 px-4 text-gray-200">{p.descricao}</td>
-                        <td className="py-2.5 px-4 text-gray-500 text-xs">{p.codigo_fornecedor || '-'}</td>
-                        <td className="py-2.5 px-4 text-center font-mono text-gray-400">{p.estoque_sistema} un</td>
-                        <td className="py-2.5 px-4 text-right font-mono text-gray-400">
-                          {p.custo_unitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <button
-                            onClick={() => handleDeleteProduto(p.id)}
-                            title="Excluir"
-                            className="p-1 rounded-md text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <ProductsView
+            produtos={produtos}
+            onOpenManageModal={() => {
+              setSkuParaCadastrar(undefined);
+              setShowProductModal(true);
+            }}
+            onDeleteProduto={handleDeleteProduto}
+          />
         )}
 
         {/* TAB 3: SESSÕES DE INVENTÁRIO */}
