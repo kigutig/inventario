@@ -32,6 +32,7 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
   const lastScannedRef = useRef<string | null>(null);
   const lastScanTimeRef = useRef<number>(0);
   const isMountedRef = useRef<boolean>(false);
+  const attemptIdRef = useRef<number>(0);
 
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -89,6 +90,7 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
   );
 
   const startCamera = useCallback(async () => {
+    const attemptId = ++attemptIdRef.current;
     stopCamera();
     setErrorMessage(null);
     setHasPermission(null);
@@ -113,7 +115,7 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
         audio: false,
       });
 
-      if (!isMountedRef.current) {
+      if (!isMountedRef.current || attemptId !== attemptIdRef.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
@@ -124,15 +126,8 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
         throw new Error('Elemento de vídeo não encontrado.');
       }
 
-      videoRef.current.srcObject = stream;
-      await videoRef.current.play();
-
-      setHasPermission(true);
-      setIsScanning(true);
-
       const hints = new Map();
       hints.set(DecodeHintType.POSSIBLE_FORMATS, SUPPORTED_FORMATS);
-      hints.set(DecodeHintType.TRY_HARDER, true);
 
       const codeReader = new BrowserMultiFormatReader(hints, {
         delayBetweenScanAttempts: 150,
@@ -149,13 +144,16 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
         }
       );
 
-      if (!isMountedRef.current) {
+      if (!isMountedRef.current || attemptId !== attemptIdRef.current) {
         controls.stop();
         return;
       }
 
       controlsRef.current = controls;
+      setHasPermission(true);
+      setIsScanning(true);
     } catch (err: unknown) {
+      if (attemptId !== attemptIdRef.current) return;
       console.warn('Erro ao acessar câmera:', err);
       stopCamera();
       setHasPermission(false);
@@ -250,7 +248,6 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
         <div className="relative flex-1 bg-black min-h-[280px] sm:min-h-[340px] max-h-[420px] flex items-center justify-center overflow-hidden">
           <video
             ref={videoRef}
-            autoPlay
             playsInline
             muted
             className="w-full h-full object-cover"
