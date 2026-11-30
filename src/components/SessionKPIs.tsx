@@ -34,7 +34,7 @@ export const SessionKPIs: React.FC<SessionKPIsProps> = ({ resumo }) => {
       : 'text-red-400';
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
       {/* 1. Total Peças Bipadas */}
       <div className="bg-gray-800/60 border border-gray-700/50 rounded-xl p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between">
@@ -166,7 +166,7 @@ export const SessionKPIs: React.FC<SessionKPIsProps> = ({ resumo }) => {
       </div>
 
       {/* 5. Impacto Financeiro */}
-      <div className="col-span-2 md:col-span-1 lg:col-span-1 bg-gray-800/60 border border-gray-700/50 rounded-xl p-4 flex flex-col justify-between">
+      <div className="sm:col-span-2 md:col-span-1 lg:col-span-1 bg-gray-800/60 border border-gray-700/50 rounded-xl p-4 flex flex-col justify-between min-w-0">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
             Impacto Líquido

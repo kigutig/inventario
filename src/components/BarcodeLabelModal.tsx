@@ -80,28 +80,36 @@ export const BarcodeLabelModal: React.FC<BarcodeLabelModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm print:p-0 print:bg-white">
       <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl print:border-none print:shadow-none print:max-w-none print:max-h-none print:w-full">
         {/* Topo / Painel de Controle (Oculto na impressão) */}
-        <div className="p-4 border-b border-slate-800 bg-slate-950/60 rounded-t-3xl flex items-center justify-between print:hidden">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400">
-              <Tag className="w-5 h-5" />
+        <div className="p-3 sm:p-4 border-b border-slate-800 bg-slate-950/60 rounded-t-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2 rounded-xl bg-sky-500/10 text-sky-400 shrink-0">
+                <Tag className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold text-white truncate">Gerador de Etiquetas</h2>
+                <p className="text-[11px] text-slate-400 truncate">Code 128 compatível com Nonus LW200</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-white">Gerador de Etiquetas de Código de Barras</h2>
-              <p className="text-xs text-slate-400">Impressão nítida Code 128 compatível com leitor Nonus LW200</p>
-            </div>
+            <button
+              onClick={onClose}
+              className="sm:hidden p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={handlePrint}
               disabled={itensParaImprimir.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-sky-500/20 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Imprimir Etiquetas ({itensParaImprimir.length * copiasPorItem})
             </button>
             <button
               onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+              className="hidden sm:block p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -156,9 +164,9 @@ export const BarcodeLabelModal: React.FC<BarcodeLabelModalProps> = ({
         </div>
 
         {/* Conteúdo: Seletor à esquerda e Prévia das Etiquetas à direita */}
-        <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 print:block">
+        <div className="flex-1 overflow-y-auto md:overflow-hidden grid grid-cols-1 md:grid-cols-12 print:block">
           {/* Coluna 1: Lista de Seleção (Oculta na impressão) */}
-          <div className="md:col-span-5 border-r border-slate-800 flex flex-col overflow-hidden print:hidden bg-slate-950/40">
+          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col max-h-[42vh] md:max-h-none overflow-hidden print:hidden bg-slate-950/40">
             <div className="flex items-center justify-between px-3 py-2 border-b border-slate-800/80">
               <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 Catálogo ({filtrados.length})

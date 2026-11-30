@@ -287,8 +287,120 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({
         </div>
       </div>
 
-      {/* Tabela */}
-      <div className="overflow-x-auto">
+      {/* Visualização Mobile em Cards (< md) */}
+      <div className="md:hidden divide-y divide-gray-700/40">
+        {itensProcessados.length === 0 ? (
+          <div className="py-12 px-4 text-center text-gray-500">
+            <div className="flex flex-col items-center justify-center gap-2 max-w-xs mx-auto">
+              <Search className="w-6 h-6 text-gray-600" />
+              <p className="font-medium text-gray-300">Nenhum item encontrado.</p>
+              <p className="text-xs text-gray-500">
+                Aponte o leitor para uma etiqueta para registrar.
+              </p>
+            </div>
+          </div>
+        ) : (
+          itensProcessados.map((item) => {
+            const divergencia = item.quantidade_contada - item.estoque_sistema_snapshot;
+            const impacto = divergencia * item.custo_unitario_snapshot;
+
+            return (
+              <div
+                key={`mob-${item.id}`}
+                className={`p-4 space-y-3 ${!item.cadastrado_no_sistema ? 'bg-yellow-950/10' : ''}`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-mono font-bold text-white text-sm">{item.codigo_sku}</span>
+                      {divergencia === 0 ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-green-500/10 text-green-400">
+                          <CheckCircle2 className="w-3 h-3" /> 0
+                        </span>
+                      ) : divergencia > 0 ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-500/10 text-blue-400 font-mono">
+                          +{divergencia}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-red-500/10 text-red-400 font-mono">
+                          {divergencia}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-300 mt-1 line-clamp-2">{item.descricao_snapshot}</p>
+                    {!item.cadastrado_no_sistema && (
+                      <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 flex items-center gap-1">
+                          <AlertTriangle className="w-3 h-3" /> Não Cadastrado
+                        </span>
+                        {!readOnly && onQuickRegisterSku && (
+                          <button
+                            onClick={() => onQuickRegisterSku(item.codigo_sku)}
+                            className="text-[10px] font-semibold text-yellow-400 hover:text-yellow-300 underline underline-offset-2 flex items-center gap-0.5"
+                          >
+                            Cadastrar <ExternalLink className="w-2.5 h-2.5" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => setItemParaExcluir(item)}
+                    disabled={isFinalizada}
+                    title="Remover"
+                    className="p-1.5 rounded-md text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-30 shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-700/30">
+                  <div className="text-[11px] text-gray-500 space-y-0.5">
+                    <div>
+                      Teórico: <span className="font-mono text-gray-300">{item.estoque_sistema_snapshot} un</span>
+                    </div>
+                    <div>
+                      Impacto:{' '}
+                      <span
+                        className={`font-mono font-semibold ${
+                          impacto === 0 ? 'text-gray-400' : impacto > 0 ? 'text-blue-400' : 'text-red-400'
+                        }`}
+                      >
+                        {impacto > 0 ? '+' : ''}
+                        {impacto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1 bg-gray-900 p-1 rounded-lg border border-gray-700/50">
+                    <button
+                      onClick={() => handleAdjust(item.id, -1)}
+                      disabled={isFinalizada || item.quantidade_contada <= 0}
+                      className="w-8 h-8 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition disabled:opacity-30"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-10 text-center font-mono font-bold text-base text-white">
+                      {item.quantidade_contada}
+                    </span>
+                    <button
+                      onClick={() => handleAdjust(item.id, 1)}
+                      disabled={isFinalizada}
+                      className="w-8 h-8 rounded-md bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center transition disabled:opacity-30"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Tabela Desktop / Notebook (>= md) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left text-xs sm:text-sm">
           <thead className="bg-gray-900 text-gray-500 text-[11px] uppercase tracking-wider border-b border-gray-700/50 select-none">
             <tr>

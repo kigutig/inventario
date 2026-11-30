@@ -121,17 +121,17 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6" onClick={() => setMenuAbertoId(null)}>
+    <div className="space-y-4 sm:space-y-6" onClick={() => setMenuAbertoId(null)}>
       {/* Topo com Ações */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gray-800/40 border border-gray-700/50 p-4 sm:p-5 rounded-xl">
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <Layers className="w-7 h-7" />
+          <div className="p-2.5 rounded-lg bg-gray-900 text-blue-400 shrink-0">
+            <Layers className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">Sessões de Inventário</h2>
-            <p className="text-xs text-slate-400">
-              Gerencie auditorias isoladas por setor, data ou galpão de máquinas
+            <h2 className="text-base sm:text-lg font-bold text-white">Sessões de Inventário</h2>
+            <p className="text-xs text-gray-400">
+              Gerencie auditorias isoladas por setor, data ou galpão
             </p>
           </div>
         </div>
@@ -142,7 +142,7 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
               e.stopPropagation();
               setShowCreateModal(true);
             }}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all self-start sm:self-auto"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition"
           >
             <Plus className="w-4 h-4" />
             Nova Sessão de Inventário
@@ -160,10 +160,10 @@ export const SessionsView: React.FC<SessionsViewProps> = ({
           return (
             <div
               key={sessao.id}
-              className={`rounded-2xl border p-5 transition-all flex flex-col justify-between relative ${
+              className={`rounded-xl border p-4 sm:p-5 transition-all flex flex-col justify-between relative ${
                 isAtiva
-                  ? 'bg-slate-900/90 border-emerald-500/50 shadow-xl shadow-emerald-500/5 ring-1 ring-emerald-500/20'
-                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                  ? 'bg-gray-800/70 border-blue-500/60'
+                  : 'bg-gray-800/40 border-gray-700/50 hover:border-gray-600'
               }`}
             >
               <div className="space-y-3">

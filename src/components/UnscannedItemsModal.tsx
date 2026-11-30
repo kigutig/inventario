@@ -105,21 +105,21 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
       <div className="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              <PackageX className="w-6 h-6" />
+        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 sm:p-2.5 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
+              <PackageX className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-white">Cobertura de Inventário & Ativos Não Bipados</h2>
-              <p className="text-xs text-slate-400">
-                Itens cadastrados no sistema que ainda não receberam nenhuma leitura nesta sessão
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold text-white truncate">Cobertura de Inventário & Ativos Não Bipados</h2>
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">
+                Itens cadastrados no sistema ainda sem leitura nesta sessão
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -232,8 +232,8 @@ export const UnscannedItemsModal: React.FC<UnscannedItemsModalProps> = ({
               <p className="text-xs text-slate-400">Cobertura de 100% dos produtos do cadastro nesta sessão.</p>
             </div>
           ) : (
-            <div className="border border-slate-800 rounded-2xl overflow-hidden">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="border border-slate-800 rounded-2xl overflow-x-auto">
+              <table className="w-full min-w-[600px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-950/80 text-slate-400 border-b border-slate-800 uppercase tracking-wider font-semibold text-[10px]">
                     <th className="py-3 px-4">Código SKU</th>

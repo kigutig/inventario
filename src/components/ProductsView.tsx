@@ -121,7 +121,47 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Visualização Mobile em Cards (< md) */}
+        <div className="md:hidden divide-y divide-gray-700/30">
+          {produtosPaginados.length === 0 ? (
+            <div className="py-10 px-4 text-center text-gray-500 text-xs">
+              {produtos.length === 0
+                ? 'Nenhum produto cadastrado. Abra o painel acima para importar.'
+                : 'Nenhum produto encontrado para esta busca.'}
+            </div>
+          ) : (
+            produtosPaginados.map((p) => (
+              <div key={`mob-${p.id}`} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="font-mono font-semibold text-blue-400 text-sm">{p.codigo_sku}</span>
+                    <p className="text-xs text-gray-200 mt-0.5 line-clamp-2">{p.descricao}</p>
+                  </div>
+                  {!readOnly && (
+                    <button
+                      onClick={() => onDeleteProduto(p.id)}
+                      title="Excluir"
+                      className="p-1.5 rounded-md text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-gray-400 pt-1">
+                  <span>Forn: <strong className="text-gray-300 font-normal">{p.codigo_fornecedor || '-'}</strong></span>
+                  <span className="font-mono">Saldo: <strong className="text-white">{p.estoque_sistema} un</strong></span>
+                  <span className="font-mono text-gray-300">
+                    {p.custo_unitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                  </span>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Tabela Desktop / Notebook (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-gray-900 text-gray-500 text-[11px] uppercase border-b border-gray-700/50">
               <tr>
