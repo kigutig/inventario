@@ -16,9 +16,7 @@ const SUPPORTED_FORMATS = [
   BarcodeFormat.CODE_39,
   BarcodeFormat.UPC_A,
   BarcodeFormat.UPC_E,
-  BarcodeFormat.ITF,
   BarcodeFormat.QR_CODE,
-  BarcodeFormat.DATA_MATRIX,
 ];
 
 export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps> = ({
@@ -33,6 +31,8 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
   const lastScanTimeRef = useRef<number>(0);
   const isMountedRef = useRef<boolean>(false);
   const attemptIdRef = useRef<number>(0);
+  const onScanRef = useRef(onScan);
+  onScanRef.current = onScan;
 
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
         navigator.vibrate([100]);
       }
 
-      void onScan(code);
+      void onScanRef.current(code);
 
       setTimeout(() => {
         if (isMountedRef.current && lastScannedRef.current === code) {
@@ -86,7 +86,7 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
         }
       }, 1800);
     },
-    [onScan]
+    []
   );
 
   const startCamera = useCallback(async () => {
@@ -130,8 +130,8 @@ export const CameraBarcodeScannerModal: React.FC<CameraBarcodeScannerModalProps>
       hints.set(DecodeHintType.POSSIBLE_FORMATS, SUPPORTED_FORMATS);
 
       const codeReader = new BrowserMultiFormatReader(hints, {
-        delayBetweenScanAttempts: 150,
-        delayBetweenScanSuccess: 800,
+        delayBetweenScanAttempts: 250,
+        delayBetweenScanSuccess: 1000,
       });
 
       const controls = await codeReader.decodeFromStream(
